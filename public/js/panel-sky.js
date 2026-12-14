@@ -140,6 +140,39 @@ export function registerSkyPanel(app) {
       offs.push(app.on('location', () => { syncLoc(); lat.value = String(app.location.lat); lon.value = String(app.location.lon); }));
       syncLoc();
 
+      // ---- compass (AR)
+      const c = sec('Brújula del modo AR');
+      const dmsg = el('p', 'hint-text');
+      const auto = el('label', 'toggle');
+      const acb = el('input');
+      acb.type = 'checkbox';
+      acb.checked = app.settings.declination === 'auto';
+      auto.append(acb, el('span', '', 'Calcular la declinación magnética según mi lugar'));
+      const dec = el('input');
+      dec.type = 'text';
+      dec.inputMode = 'decimal';
+      dec.value = app.settings.declination === 'auto' ? '' : String(app.settings.declination);
+      const decWrap = el('label', 'field');
+      decWrap.append(el('span', '', 'Declinación (grados, oeste negativo)'), dec);
+      const syncDec = () => {
+        const est = app.ar.declination();
+        dec.disabled = acb.checked;
+        decWrap.hidden = acb.checked;
+        dmsg.textContent = `La brújula del celu apunta al norte magnético; el cielo se ordena con el norte verdadero. En tu lugar la diferencia es de unos ${est.toFixed(1).replace('.', ',')}° (estimación, ±3°). Para calibrar, movelo haciendo un 8 en el aire.`;
+      };
+      acb.addEventListener('change', () => {
+        app.settings.declination = acb.checked ? 'auto' : (Number.isFinite(parseFloat(dec.value)) ? parseFloat(dec.value) : app.ar.declination());
+        if (!acb.checked) dec.value = String(app.settings.declination);
+        syncDec();
+      });
+      dec.addEventListener('change', () => {
+        const v = parseFloat(dec.value.replace(',', '.'));
+        if (Number.isFinite(v)) { app.settings.declination = v; syncDec(); }
+      });
+      c.append(auto, decWrap, dmsg);
+      offs.push(app.on('location', syncDec));
+      syncDec();
+
       return () => offs.forEach((off) => off());
     },
   });

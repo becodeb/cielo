@@ -74,6 +74,7 @@ export class Sky {
     this.live = true; // set by the app; layers with `animated: true` redraw continuously while live
     this.onTap = null;
     this.onViewChange = null;
+    this.onArDrag = null; // (dxPx, dyPx) while AR is on: lets the AR layer fine-tune heading
     this.stats = { frames: 0, starsDrawn: 0 };
 
     const n = catalog.count;
@@ -989,7 +990,7 @@ export class Sky {
         return;
       }
       if (this._tapInfo) this._tapInfo.moved += Math.hypot(dx, dy);
-      if (this.arActive) return;
+      if (this.arActive) { if (this.onArDrag) this.onArDrag(dx, dy); return; }
       const degPerPx = this.view.fov / Math.max(this.width, this.height);
       const cosAlt = Math.max(0.35, Math.cos(this.view.alt * DEG));
       this.setView({ az: this.view.az - (dx * degPerPx) / cosAlt, alt: this.view.alt + dy * degPerPx });

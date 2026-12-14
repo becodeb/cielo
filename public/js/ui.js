@@ -48,7 +48,7 @@ export function describeForCard(d, app) {
   } else if (d.type === 'moon') {
     sub = d.phaseName;
     rows.push(['Iluminada', `${Math.round(d.fraction * 100)}% · ${d.waxing ? 'va creciendo' : 'va menguando'}`]);
-    rows.push(['Distancia', `${Math.round(d.distKm / 1000) * 1000} km`.replace(/(\d)(?=(\d{3})+$)/g, '$1.')]);
+    rows.push(['Distancia', `${(Math.round(d.distKm / 1000) * 1000).toLocaleString('es-AR')} km`]);
     note = 'Desde el hemisferio sur la Luna se ve “al revés” que en el norte.';
   } else if (d.type === 'constellation') {
     sub = `Constelación · ${d.latin}`;
@@ -312,11 +312,24 @@ export function createUI(app) {
 
   // ---------------------------------------------------------------- AR button, toasts, red mode
   arBtn.addEventListener('click', () => app.ar.toggle());
-  app.on('ar', ({ active, state }) => {
+  const arStatus = $('#ar-status');
+  let arStatusTimer = 0;
+  app.on('ar', ({ active, state, note }) => {
     arBtn.classList.toggle('on', active);
     arBtn.setAttribute('aria-pressed', String(active));
-    arBtn.title = state || '';
+    root.classList.toggle('ar-on', active);
+    if (!active) { arStatus.hidden = true; return; }
+    if (note) {
+      arStatus.textContent = note;
+      arStatus.hidden = false;
+      clearTimeout(arStatusTimer);
+      arStatusTimer = setTimeout(() => { arStatus.hidden = true; }, 10000);
+    } else if (state === 'starting') {
+      arStatus.textContent = 'Activando sensores…';
+      arStatus.hidden = false;
+    }
   });
+  arStatus.addEventListener('click', () => { arStatus.hidden = true; });
   let toastTimer = 0;
   app.on('toast', ({ text, ms }) => {
     toast.textContent = text;

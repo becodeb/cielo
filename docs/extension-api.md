@@ -78,4 +78,8 @@ app.openPanel('satellites'); app.closePanel();
 
 ## AR
 
-`app.ar.active`, `app.ar.toggle()`, `app.ar.enable()`, `app.ar.disable()`. While active the view follows the phone; `app.sky.view` holds the live `{az, alt, roll}`.
+`app.ar.active`, `app.ar.state` (`off | starting | on | unavailable`), `app.ar.compass` (`absolute | ios | relative | null`), `app.ar.toggle()`, `app.ar.enable()` (call it from a tap: iOS asks for sensor permission there), `app.ar.disable()`, `app.ar.declination()` (degrees east, from the model or `settings.declination`).
+
+While active the view follows the phone (`app.sky.view` holds the live `{az, alt, roll}`; `fov` is set to 70 and restored on exit) and dragging fine-tunes the heading instead of panning. The `ar` event carries `{active, state, compass, declination, note}`. Without HTTPS or sensors `enable()` shows a toast and stays in drag mode.
+
+Pure helpers for tests and other features: `orientation.js` (`deviceToView(alpha, beta, gamma, screenAngle)` -> `{az, alt, roll}`), `geomag.js` (`declination(lat, lon, date)`), `find.js` (`findHint(view, target, ar)`).

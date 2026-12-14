@@ -58,6 +58,7 @@ button:focus-visible, input:focus-visible { outline: 2px solid var(--accent); ou
 .result.empty { color: var(--muted); }
 
 /* ---- hint + toast */
+#ar-status { position: absolute; left: 10px; right: 10px; top: calc(176px + var(--safe-top)); background: rgba(9, 12, 26, 0.9); border: 1px solid var(--accent); color: var(--fg); padding: 10px 14px; border-radius: 12px; font-size: 13.5px; line-height: 1.35; }
 #hint {
   position: absolute; left: 50%; transform: translateX(-50%); top: calc(70px + var(--safe-top));
   background: var(--accent); color: #261800; font-weight: 700; padding: 9px 16px; border-radius: 999px;
