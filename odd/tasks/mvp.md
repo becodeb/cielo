@@ -1,0 +1,62 @@
+# Cielo — MVP
+
+## Objective
+
+A free phone app (PWA) to learn the night sky from home in Argentina: point the phone at the sky and see what is there, learn stars and constellations, understand magnitude, and see naked-eye satellites live.
+
+## Problem / why
+
+The user knows nothing about astronomy and wants something like Heavens-Above + a sky-map AR app, but proactive and teaching-oriented. Sky Map was close but not it. Everything must be free (no paid APIs).
+
+## Scope
+
+- Sky view: stars to mag 6 by brightness and color, constellation lines and Spanish names, Milky Way, Sun, Moon (phase), planets, horizon and cardinal points; drag/zoom; time travel.
+- AR mode: point the phone (DeviceOrientation, iOS permission), "find object" arrow.
+- Satellites: naked-eye set (CelesTrak `visual` + stations) live with SGP4, sunlit/visible flag, approximate magnitude, upcoming visible passes for home.
+- Learn: "Esta noche" proactive panel (brightest star now, planets, Moon, visible constellations, next bright pass, fact of the day), object cards with curiosities, constellation lessons and quiz with progress, magnitude explainer and a limiting-magnitude test from home that filters the sky.
+- Home location saved (geolocation or manual), default Buenos Aires.
+- PWA installable, works offline for the sky (TLE needs network).
+
+## Constraints
+
+- Free data only: d3-celestial data (BSD-3, Olaf Frohn), astronomy-engine (MIT), satellite.js (MIT), CelesTrak GP data (no CORS → server proxy with cache, refresh ≥ 2 h).
+- Vanilla JS ES modules, no build step; Node server without dependencies (`server.js`).
+- UI and teaching content in Spanish for an Argentine user (southern-hemisphere perspective); code, identifiers, comments in English.
+- Needs HTTPS for sensors/geolocation on the phone → deploy (pending user OK).
+
+## TDD
+
+Mode: off (no project config, no explicit choice). Functional checks: `node --test` + Playwright smoke.
+
+## RDD
+
+Disabled globally by the user since 2026-09-23 (memory `gentle-ai-rdd-default-on`). Ordinary checks only.
+
+## Delivery
+
+Strategy: ask-on-risk. Local branch `feat/mvp`; push/deploy only with user OK.
+
+## Tasks
+
+- [ ] T01 Scaffold: server.js (static + `/api/tle` cached proxy + `/health`), data pipeline `tools/build-data.mjs`, vendored libs, tests. Route: delegated (writer W1).
+- [ ] T02 Sky engine: astro math, stereographic canvas renderer, stars/lines/names/Milky Way/planets/Moon, pan/zoom, tap selection, time control. Route: delegated (W1).
+- [ ] T03 AR mode and find-object arrow. Route: delegated (W1).
+- [ ] T04 Satellites live + pass predictions. Route: delegated (W2).
+- [ ] T05 Learning: Esta noche, object cards, constellation lessons/quiz, magnitude test. Route: delegated (W3).
+- [ ] T06 PWA (manifest, SW, icons), mobile polish, smoke test. Route: delegated.
+- [ ] T07 Deploy to cielo.becode.com.ar (needs user OK for repo + deploy).
+
+## Acceptance criteria
+
+- On a phone, AR mode follows the phone and labels match the real sky (verified against astronomy-engine positions in tests).
+- ISS and bright satellites appear at correct positions; pass list shows next visible passes for home.
+- Esta noche shows correct brightest visible star and planets for the current time/location.
+- Limiting-magnitude test changes which stars are drawn.
+
+## Progress
+
+(none yet)
+
+## Next step
+
+Launch W1 for T01–T03.
