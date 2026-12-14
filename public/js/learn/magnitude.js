@@ -21,7 +21,7 @@ const BANDS = [
   [5.6, 'Entre campo y barrio', 'Se ven muchas estrellas; la Vía Láctea se nota con esfuerzo.'],
   [5.1, 'Suburbio con luces', 'Se ven las constelaciones completas, pero el fondo es gris.'],
   [4.6, 'Suburbio o pueblo grande', 'Se ven las estrellas principales de cada constelación, pero las débiles se pierden.'],
-  [4.0, 'Cielo de ciudad', 'Se ven unas pocas cientos de estrellas. Las constelaciones se reconocen por sus estrellas más brillantes.'],
+  [4.0, 'Cielo de ciudad', 'Se ven unos pocos cientos de estrellas. Las constelaciones se reconocen por sus estrellas más brillantes.'],
   [-9, 'Centro de ciudad', 'Se ven solo unas decenas de estrellas, las más brillantes. Igual alcanza para aprender las constelaciones principales.'],
 ];
 export function describeLimit(limit) {
