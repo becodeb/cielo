@@ -6,18 +6,27 @@
 <meta name="theme-color" content="#050a16">
 <meta name="color-scheme" content="dark">
 <title>Cielo · el cielo de noche desde tu casa</title>
-<link rel="icon" href="favicon.svg" type="image/svg+xml">
-<link rel="stylesheet" href="css/app.css">
+<meta name="cielo-build" content="__BUILD__">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Cielo">
+<meta name="description" content="Aprendé el cielo de noche desde tu casa: estrellas, constelaciones, planetas y satélites.">
+<link rel="manifest" href="/manifest.webmanifest">
+<link rel="icon" href="/v/__BUILD__/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/v/__BUILD__/icons/apple-touch-icon.png">
+<link rel="stylesheet" href="/v/__BUILD__/css/app.css">
 </head>
 <body>
 <canvas id="sky" aria-label="Mapa del cielo"></canvas>
 
 <div id="ui">
   <header id="topbar">
-    <button id="time-btn" class="pill" type="button" aria-label="Hora y lugar">
+    <button id="time-btn" class="pill" type="button" aria-label="Hora y lugar: abrir ajustes">
       <span class="t1">Ahora</span>
       <span class="t2"></span>
     </button>
+    <button id="now-btn" class="pill now" type="button" hidden>Volver a ahora</button>
     <button id="search-btn" class="round" type="button" aria-label="Buscar"></button>
     <button id="ar-btn" class="round ar" type="button" aria-pressed="false" aria-label="Modo AR: apuntar el celu al cielo"></button>
   </header>
@@ -51,15 +60,15 @@
       <h2>Bienvenido al cielo</h2>
       <p>Para mostrarte el cielo que ves desde tu casa necesito saber dónde estás. Se guarda solo en este celu.</p>
       <button id="welcome-gps" class="btn primary" type="button">Usar mi ubicación</button>
-      <button id="welcome-manual" class="btn" type="button">Cargarla a mano</button>
-      <button id="welcome-default" class="btn ghost" type="button">Por ahora, Buenos Aires</button>
+      <button id="welcome-default" class="btn" type="button">Usar Buenos Aires por ahora</button>
+      <button id="welcome-manual" class="btn ghost" type="button">Cargar la ubicación a mano</button>
       <p id="welcome-msg" class="hint-text" role="status"></p>
     </div>
   </div>
 </div>
 <div id="redfilter" hidden></div>
 
-<script type="module" src="js/app.js"></script>
+<script type="module" src="/v/__BUILD__/js/app.js"></script>
 <noscript><p class="fatal">Cielo necesita JavaScript para dibujar el cielo.</p></noscript>
 </body>
 </html>

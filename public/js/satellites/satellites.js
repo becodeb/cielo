@@ -7,7 +7,7 @@ import {
 } from './sat-core.js';
 import { whenLabel, countdown, altWords, brightnessWords, magText, reasonText, dir8, passSummary } from './sat-text.js';
 
-const TLE_URL = './api/tle';
+const TLE_URL = '/api/tle';
 const DAYS_AHEAD = 3;
 const REFRESH_PASSES_MS = 90 * 60 * 1000;
 const BRIGHT_MAG = 3.5;
@@ -159,6 +159,7 @@ export async function install(app) {
   function descFor(sat, st) {
     return {
       type: 'satellite',
+      kind: sat.kind,
       id: sat.id,
       name: sat.friendly,
       mag: st ? st.mag : null,
@@ -532,6 +533,7 @@ export async function install(app) {
   app.registerPanel({
     id: 'satellites',
     title: 'Satélites y meteoros',
+    tabTitle: 'Satélites',
     icon: 'sat',
     order: 30,
     render(container) {

@@ -36,7 +36,7 @@ export const DEFAULT_SETTINGS = {
 };
 
 export async function createApp({ canvas, root = document.body }) {
-  const catalog = await loadCatalog('./data/');
+  const catalog = await loadCatalog(new URL('../data/', import.meta.url).href);
   const listeners = new Map();
   const panels = new Map();
   const infoProviders = [];
@@ -213,7 +213,23 @@ export async function createApp({ canvas, root = document.body }) {
     }
   }
   app.emit('ready');
+  registerServiceWorker(app);
   return app;
+}
+
+/** Offline shell + updates. Needs a secure context (HTTPS or localhost) and a templated build id. */
+function registerServiceWorker(app) {
+  const build = document.querySelector('meta[name="cielo-build"]')?.content;
+  if (!('serviceWorker' in navigator) || !window.isSecureContext || !build || build.startsWith('__')) return;
+  const hadController = Boolean(navigator.serviceWorker.controller);
+  navigator.serviceWorker.addEventListener('controllerchange', () => {
+    if (hadController) app.toast('Hay una versión nueva de Cielo. Se usa al volver a abrir la app.', 6000);
+  });
+  // /sw has no .js extension and carries the build in the query: a CDN cannot serve an old worker.
+  app.serviceWorker = navigator.serviceWorker.register(`/sw?b=${build}`, { scope: '/' }).catch((err) => {
+    console.warn('service worker not registered:', err);
+    return null;
+  });
 }
 
 if (typeof document !== 'undefined' && document.getElementById('sky')) {

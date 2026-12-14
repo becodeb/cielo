@@ -137,3 +137,110 @@ test('/api/tle: 503 when nothing is cached and upstream fails; disk cache surviv
     await fs.rm(dataDir, { recursive: true, force: true });
   }
 });
+
+// ---- versioned assets / PWA files
+import { computeBuild, createBuildInfo, applyTemplate } from '../server.js';
+
+async function tmpPublic(files) {
+  const dir = await fs.mkdtemp(path.join(os.tmpdir(), 'cielo-pub-'));
+  for (const [rel, text] of Object.entries(files)) {
+    await fs.mkdir(path.dirname(path.join(dir, rel)), { recursive: true });
+    await fs.writeFile(path.join(dir, rel), text);
+  }
+  return dir;
+}
+
+const PUB = {
+  'index.html': '<link rel="stylesheet" href="/v/__BUILD__/css/a.css"><script type="module" src="/v/__BUILD__/js/a.js"></script>',
+  'sw.js': "const BUILD = '__BUILD__'; const PRECACHE = \"__PRECACHE__\";",
+  'manifest.webmanifest': '{"icons":[{"src":"/v/__BUILD__/i.png"}]}',
+  'css/a.css': 'body{}',
+  'js/a.js': 'export const a = 1;',
+  'README.md': 'not precached',
+};
+
+test('computeBuild: stable for the same bytes, changes with content or paths', async () => {
+  const dir = await tmpPublic(PUB);
+  try {
+    const b1 = computeBuild(dir);
+    assert.match(b1, /^[0-9a-f]{10}$/);
+    assert.equal(computeBuild(dir), b1);
+    await fs.writeFile(path.join(dir, 'js/a.js'), 'export const a = 2;');
+    const b2 = computeBuild(dir);
+    assert.notEqual(b2, b1);
+    await fs.rename(path.join(dir, 'js/a.js'), path.join(dir, 'js/b.js'));
+    assert.notEqual(computeBuild(dir), b2);
+  } finally {
+    await fs.rm(dir, { recursive: true, force: true });
+  }
+});
+
+test('createBuildInfo: picks up edits and lists the precache without templated or text files', async () => {
+  const dir = await tmpPublic(PUB);
+  try {
+    const info = createBuildInfo(dir);
+    const first = info.get();
+    assert.deepEqual(first.precache, ['css/a.css', 'js/a.js']);
+    assert.equal(info.get().build, first.build);
+    await new Promise((r) => setTimeout(r, 15));
+    await fs.writeFile(path.join(dir, 'css/a.css'), 'body{color:red}');
+    assert.notEqual(info.get().build, first.build);
+  } finally {
+    await fs.rm(dir, { recursive: true, force: true });
+  }
+});
+
+test('applyTemplate fills the build id and the precache list', () => {
+  const out = applyTemplate(PUB['sw.js'], { build: 'abc1234567', precache: ['js/a.js'] });
+  assert.equal(out, "const BUILD = 'abc1234567'; const PRECACHE = [\"/v/abc1234567/js/a.js\"];");
+});
+
+test('server: index/sw/manifest are templated and /v/<build>/ assets are immutable', async () => {
+  const dir = await tmpPublic(PUB);
+  const app = createApp({ publicDir: dir, tle: { get: async () => ({ sats: [], fetchedAt: 0, stale: false }) } });
+  const base = await listen(app);
+  try {
+    const build = computeBuild(dir);
+    const html = await fetch(`${base}/`);
+    assert.equal(html.headers.get('x-cielo-build'), build);
+    const text = await html.text();
+    assert.ok(text.includes(`/v/${build}/js/a.js`) && !text.includes('__BUILD__'));
+    // the same templated page under /index.html
+    assert.equal(await (await fetch(`${base}/index.html`)).text(), text);
+
+    const sw = await fetch(`${base}/sw?b=${build}`);
+    assert.equal(sw.headers.get('cache-control'), 'no-store');
+    assert.match(sw.headers.get('content-type'), /javascript/);
+    const swText = await sw.text();
+    assert.ok(swText.includes(`'${build}'`));
+    assert.ok(swText.includes(`"/v/${build}/css/a.css"`) && swText.includes(`"/v/${build}/js/a.js"`));
+    assert.ok(!swText.includes('README'));
+    assert.equal((await fetch(`${base}/sw.js`)).status, 200);
+
+    const mf = await fetch(`${base}/manifest.webmanifest`);
+    assert.match(mf.headers.get('content-type'), /manifest\+json/);
+    assert.equal(JSON.parse(await mf.text()).icons[0].src, `/v/${build}/i.png`);
+
+    const asset = await fetch(`${base}/v/${build}/js/a.js`);
+    assert.equal(asset.status, 200);
+    assert.match(asset.headers.get('content-type'), /javascript/);
+    assert.match(asset.headers.get('cache-control'), /immutable/);
+    assert.equal(await asset.text(), PUB['js/a.js']);
+
+    // an outdated build id still resolves (old pages keep working) but is never cached
+    const old = await fetch(`${base}/v/0000000000/js/a.js`);
+    assert.equal(old.status, 200);
+    assert.equal(old.headers.get('cache-control'), 'no-store');
+    assert.equal((await fetch(`${base}/v/${build}/nope.js`)).status, 404);
+    assert.ok([403, 404].includes((await fetch(`${base}/v/${build}/..%2F..%2Fserver.js`)).status));
+
+    // a deploy changes the id used everywhere
+    await fs.writeFile(path.join(dir, 'js/a.js'), 'export const a = 3;');
+    await new Promise((r) => setTimeout(r, 15));
+    const html2 = await (await fetch(`${base}/`)).text();
+    assert.ok(!html2.includes(`/v/${build}/`));
+  } finally {
+    await new Promise((r) => app.close(r));
+    await fs.rm(dir, { recursive: true, force: true });
+  }
+});

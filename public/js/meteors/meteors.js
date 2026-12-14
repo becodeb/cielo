@@ -19,7 +19,7 @@ export async function install(app) {
   const events = (app.skyEvents ||= { tabs: [], active: 'sats' });
   let showers = [];
   try {
-    const res = await fetch('./data/meteor-showers.json');
+    const res = await fetch(new URL('../../data/meteor-showers.json', import.meta.url));
     showers = (await res.json()).showers;
   } catch (err) {
     console.error('meteor showers data failed:', err);

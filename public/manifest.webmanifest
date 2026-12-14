@@ -1,0 +1,19 @@
+{
+  "name": "Cielo",
+  "short_name": "Cielo",
+  "description": "Aprendé el cielo de noche desde tu casa: estrellas, constelaciones, planetas y satélites, con el mapa ajustado a lo que ves.",
+  "lang": "es-AR",
+  "id": "/",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#050a16",
+  "theme_color": "#050a16",
+  "categories": ["education", "science"],
+  "icons": [
+    { "src": "/v/__BUILD__/icons/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "/v/__BUILD__/icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "/v/__BUILD__/icons/icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}
