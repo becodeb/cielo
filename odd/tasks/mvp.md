@@ -38,9 +38,9 @@ Strategy: ask-on-risk. Local branch `feat/mvp`; push/deploy only with user OK.
 
 ## Tasks
 
-- [ ] T01 Scaffold: server.js (static + `/api/tle` cached proxy + `/health`), data pipeline `tools/build-data.mjs`, vendored libs, tests. Route: delegated (writer W1).
-- [ ] T02 Sky engine: astro math, stereographic canvas renderer, stars/lines/names/Milky Way/planets/Moon, pan/zoom, tap selection, time control. Route: delegated (W1).
-- [ ] T03 AR mode and find-object arrow. Route: delegated (W1).
+- [x] T01 Scaffold: server.js (static + `/api/tle` cached proxy + `/health`), data pipeline `tools/build-data.mjs`, vendored libs, tests. Route: delegated (writer W1). Commit 24beb5a.
+- [x] T02 Sky engine: astro math, stereographic canvas renderer, stars/lines/names/Milky Way/planets/Moon, pan/zoom, tap selection, time control. Route: delegated (W1). Commit ba1313c.
+- [x] T03 AR mode and find-object arrow. Route: delegated (W1). Commit 7b02ea3.
 - [ ] T04 Satellites live + pass predictions. Route: delegated (W2).
 - [ ] T05 Learning: Esta noche, object cards, constellation lessons/quiz, magnitude test. Route: delegated (W3).
 - [ ] T06 PWA (manifest, SW, icons), mobile polish, smoke test. Route: delegated.
@@ -55,8 +55,11 @@ Strategy: ask-on-risk. Local branch `feat/mvp`; push/deploy only with user OK.
 
 ## Progress
 
-(none yet)
+- T01–T03 done by W1 (delegated writer), checks observed: `node --test` 50/50, build-data idempotent, server smoke, headless Chromium smoke (390x844): no console errors, ~220 stars drawn, search "sirio" selects Sirius, tap selects Canopo, empty tap deselects, AR via CDP orientation override centres Sirius and says "¡Ahí está!". Real `/api/tle` smoke: 162 satellites incl. ISS (ZARYA).
+- Extension API documented in docs/extension-api.md; plugins load from public/js/plugins.js.
+- Not verified on a real phone: sensors, iOS permission, compass sign conventions on hardware (math is unit tested; emulation only reports a relative compass).
+- Known gaps: magnetic declination model is degree 4 (about ±3°, worse in Patagonia; manual override in Cielo panel); no atmospheric refraction in rendering; the hardware compass can still be off, so dragging in AR fine-tunes heading.
 
 ## Next step
 
-Launch W1 for T01–T03.
+Launch W2 (T04 satellites) and W3 (T05 learning) on top of feat/mvp using docs/extension-api.md.
