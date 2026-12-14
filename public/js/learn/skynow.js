@@ -54,7 +54,7 @@ const hm = (d) => `${String(d.getHours()).padStart(2, '0')}:${String(d.getMinute
 /** Plain-Spanish place + time of a planet. */
 export function planetPhrase({ az, alt, atStart, atEnd, time }) {
   const dir = `hacia el ${compassPoint(az)}`;
-  const when = atStart ? 'desde que oscurece' : atEnd ? 'hasta el amanecer' : `a eso de las ${hm(time)}`;
+  const when = atStart ? 'desde que oscurece' : time.getHours() < 7 ? `de madrugada (a eso de las ${hm(time)})` : atEnd ? 'hasta el amanecer' : `a eso de las ${hm(time)}`;
   return `${dir}, ${planetWord(alt)}, ${when}`;
 }
 

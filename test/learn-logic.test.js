@@ -129,3 +129,16 @@ test('spaced repetition: a miss comes back two rounds later', () => {
   record(stats, 'y', true, 7);
   assert.equal(stats.y.dueRound, undefined);
 });
+
+test('missions: pick by visibility, skip done, fall back', async () => {
+  const { pickMission } = await import('../public/js/learn/missions.js');
+  const base = { conAlt: () => -10, starAlt: () => -10, dso: () => -10, planets: [], moon: { alt: -5, pct: 50 }, homeLimit: 4 };
+  assert.equal(pickMission(base).id, 'brillante');
+  const cru = { ...base, conAlt: (c) => (c === 'Cru' ? 50 : -10) };
+  assert.equal(pickMission(cru).id, 'cruz');
+  const both = { ...cru, planets: [{ id: 'venus', name: 'Venus' }] };
+  assert.equal(pickMission(both, ['cruz']).id, 'planeta');
+  assert.match(pickMission(both, ['cruz']).text, /Venus/);
+  const all = pickMission(both, ['cruz', 'planeta']);
+  assert.equal(all.allDone, true);
+});
