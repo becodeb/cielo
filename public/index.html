@@ -2,11 +2,63 @@
 <html lang="es">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Cielo</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+<meta name="theme-color" content="#050a16">
+<meta name="color-scheme" content="dark">
+<title>Cielo · el cielo de noche desde tu casa</title>
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="css/app.css">
 </head>
 <body>
-<p>Cielo</p>
-<script type="module" src="/js/app.js"></script>
+<canvas id="sky" aria-label="Mapa del cielo"></canvas>
+
+<div id="ui">
+  <header id="topbar">
+    <button id="time-btn" class="pill" type="button" aria-label="Hora y lugar">
+      <span class="t1">Ahora</span>
+      <span class="t2"></span>
+    </button>
+    <button id="search-btn" class="round" type="button" aria-label="Buscar"></button>
+    <button id="ar-btn" class="round ar" type="button" aria-pressed="false" aria-label="Modo AR: apuntar el celu al cielo"></button>
+  </header>
+
+  <div id="search-box" hidden>
+    <div class="search-row">
+      <input id="search-input" type="search" placeholder="Buscar: Sirio, Orión, Luna, Marte…" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="Buscar en el cielo">
+      <button id="search-cancel" class="btn small" type="button">Cerrar</button>
+    </div>
+    <div id="search-results"></div>
+  </div>
+
+  <div id="hint" hidden></div>
+  <div id="toast" role="status" hidden></div>
+
+  <div id="bottom">
+    <aside id="infocard" hidden></aside>
+    <section id="sheet" hidden>
+      <header>
+        <h2 id="sheet-title"></h2>
+        <button id="sheet-close" class="icon-btn" type="button" aria-label="Cerrar panel"></button>
+      </header>
+      <div id="sheet-body"></div>
+    </section>
+    <nav id="tabs" aria-label="Secciones"></nav>
+  </div>
+
+  <div id="welcome" class="modal" hidden>
+    <div class="modal-card">
+      <h2>Bienvenido al cielo</h2>
+      <p>Para mostrarte el cielo que ves desde tu casa necesito saber dónde estás. Se guarda solo en este celu.</p>
+      <button id="welcome-gps" class="btn primary" type="button">Usar mi ubicación</button>
+      <button id="welcome-manual" class="btn" type="button">Cargarla a mano</button>
+      <button id="welcome-default" class="btn ghost" type="button">Por ahora, Buenos Aires</button>
+      <p id="welcome-msg" class="hint-text" role="status"></p>
+    </div>
+  </div>
+</div>
+<div id="redfilter" hidden></div>
+
+<script type="module" src="js/app.js"></script>
+<noscript><p class="fatal">Cielo necesita JavaScript para dibujar el cielo.</p></noscript>
 </body>
 </html>

@@ -23,6 +23,9 @@ const clean = (t) => String(t ?? '').replace(/[\u200e\u200f]/g, '').replace(/[\s
 /** d3-celestial stores RA as longitude in [-180, 180]; app uses [0, 360). */
 const ra360 = (lon) => (lon < 0 ? lon + 360 : lon);
 
+/** Spanish names for bright stars whose d3-celestial entry has no `es` field. */
+const SPANISH_NAMES = { 30438: 'Canopo' };
+
 export function convertStars(starsGeo, namesRaw) {
   const stars = starsGeo.features.map((f) => {
     const [lon, lat] = f.geometry.coordinates;
@@ -42,7 +45,7 @@ export function convertStars(starsGeo, namesRaw) {
   for (const hip of Object.keys(namesRaw).map(Number).sort((a, b) => a - b)) {
     if (!present.has(hip)) continue;
     const n = namesRaw[hip];
-    const name = clean(n.es || n.name);
+    const name = SPANISH_NAMES[hip] || clean(n.es || n.name);
     const bayer = n.bayer || '';
     if (!name && !bayer) continue;
     // [display name (Spanish when known), Bayer letter, constellation code]
@@ -50,6 +53,9 @@ export function convertStars(starsGeo, namesRaw) {
   }
   return { stars, names };
 }
+
+/** The source lists `Crux` as its own genitive. */
+const GENITIVE_FIXES = { Cru: 'Crucis' };
 
 export function convertConstellations(consGeo, linesGeo) {
   const lineById = new Map(linesGeo.features.map((f) => [f.id, f.geometry.coordinates]));
@@ -62,6 +68,7 @@ export function convertConstellations(consGeo, linesGeo) {
       id: f.id,
       es: clean(p.es || p.name),
       la: clean(p.la || p.name),
+      gen: GENITIVE_FIXES[f.id] || clean(p.gen || p.name),
       ra: round(ra360(lon), 2),
       dec: round(lat, 2),
     });
