@@ -1,7 +1,6 @@
 // "Aprender" home: magnitude controls, the next lesson, play, and collapsible lists.
-import { el, button, para, fmtNum } from './dom.js';
+import { el, button, para } from './dom.js';
 import { heading } from './nav.js';
-import { nudgeLimit, setShowAll, describeLimit, DEFAULT_HOME_LIMIT } from './magnitude.js';
 import { summary, statusOf, nextLesson, pathOrder } from './progress.js';
 import { store } from './store.js';
 import starsContent from '../../data/learn/stars.js';
@@ -14,28 +13,14 @@ const BADGE = { vista: 'vista', encontrada: 'encontrada en el cielo', aprobada: 
 export function homeView(nav) {
   const { app, box } = nav;
 
-  // ---- Tu cielo (magnitude matching)
+  // ---- the magnitude controls live in the Cielo tab; here only the test
   const sky = el('section', 'l-card');
   const skyHead = el('div', 'l-card-head');
   skyHead.append(el('h3', '', 'Tu cielo'));
-  const line = para('');
-  const adj = el('div', 'btn-row');
-  const paint = () => {
-    const lim = app.settings.homeLimitMag ?? DEFAULT_HOME_LIMIT;
-    line.textContent = app.settings.showAllStars
-      ? 'Mostrando todas las estrellas (hasta magnitud 6).'
-      : `Mostrando estrellas hasta magnitud ${fmtNum(lim)}: ${describeLimit(lim).title.toLowerCase()}.`;
-    showAll.checked = Boolean(app.settings.showAllStars);
-  };
-  adj.append(button('Veo menos estrellas', () => { nudgeLimit(app, -1); paint(); }, 'btn small'), button('Veo más estrellas', () => { nudgeLimit(app, +1); paint(); }, 'btn small'));
-  const toggle = el('label', 'toggle');
-  const showAll = el('input');
-  showAll.type = 'checkbox';
-  showAll.addEventListener('change', () => { setShowAll(app, showAll.checked); paint(); });
-  toggle.append(showAll, el('span', '', 'Mostrar todas las estrellas'));
-  const testBtn = button(store.get('magDone', false) ? 'Repetir el test de mi cielo' : 'Hacer el test de mi cielo (2 minutos)', () => nav.show('magtest'), store.get('magDone', false) ? 'btn' : 'btn primary');
-  sky.append(skyHead, line, adj, toggle, testBtn);
-  paint();
+  sky.append(skyHead);
+  const done = store.get('magDone', false);
+  sky.append(para('Ajustá cuántas estrellas muestra el mapa para que coincida con lo que ves arriba.'));
+  sky.append(button(done ? 'Repetir el test de mi cielo' : 'Hacer el test de mi cielo', () => nav.show('magtest'), done ? 'btn' : 'btn primary'));
 
   // ---- next lesson
   const code = nextLesson(app);

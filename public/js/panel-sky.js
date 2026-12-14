@@ -1,5 +1,7 @@
-// "Cielo" panel: time travel, layer toggles, magnitude limit and home location.
+// "Cielo" panel: what a beginner needs on top (match the stars to the real sky, constellations,
+// red mode) and everything else folded into "Ajustes avanzados".
 import { timeLabel, fmtLatLon } from './format.js';
+import { nudgeLimit, setShowAll, describeLimit, DEFAULT_HOME_LIMIT } from './learn/magnitude.js';
 
 const el = (tag, cls, text) => {
   const n = document.createElement(tag);
@@ -8,16 +10,23 @@ const el = (tag, cls, text) => {
   return n;
 };
 
-const TOGGLES = [
-  ['showConstellations', 'Constelaciones y nombres'],
+const MORE_TOGGLES = [
   ['showStarNames', 'Nombres de estrellas'],
   ['showPlanets', 'Planetas'],
   ['showMilkyWay', 'Vía Láctea'],
   ['showGrid', 'Cuadrícula (altura y acimut)'],
   ['showGround', 'Suelo (horizonte)'],
   ['realisticSky', 'Cielo realista (el crepúsculo apaga estrellas)'],
-  ['redMode', 'Modo rojo (cuida la vista de noche)'],
 ];
+
+const fmtLimit = (v) => Number(v).toFixed(1).replace('.', ',');
+
+let wantAdvanced = false;
+/** Open the Cielo panel with the advanced settings (time, place) already unfolded. */
+export function openSkySettings(app) {
+  wantAdvanced = true;
+  app.openPanel('sky');
+}
 
 export function registerSkyPanel(app) {
   app.registerPanel({
@@ -27,21 +36,74 @@ export function registerSkyPanel(app) {
     order: 10,
     render(box) {
       const offs = [];
-      const sec = (title) => {
+      const openAdvanced = wantAdvanced;
+      wantAdvanced = false;
+      const sec = (title, parent = box) => {
         const s = el('section', 'sec');
-        s.append(el('h3', '', title));
-        box.append(s);
+        if (title) s.append(el('h3', '', title));
+        parent.append(s);
         return s;
       };
+      const toggle = (parent, key, text) => {
+        const lab = el('label', 'toggle');
+        const cb = el('input');
+        cb.type = 'checkbox';
+        cb.checked = Boolean(app.settings[key]);
+        cb.addEventListener('change', () => { app.settings[key] = cb.checked; });
+        offs.push(app.on('settings', ({ key: k }) => { if (k === key) cb.checked = Boolean(app.settings[key]); }));
+        lab.append(cb, el('span', '', text));
+        parent.append(lab);
+      };
 
-      // ---- time
-      const t = sec('Hora');
+      // ---- match the app to the real sky
+      const m = sec('Que la app muestre lo mismo que ves');
+      const line = el('div', 'time-big');
+      const adj = el('div', 'btn-row');
+      const mkAdj = (text, dir) => {
+        const b = el('button', 'btn small', text);
+        b.type = 'button';
+        b.addEventListener('click', () => nudgeLimit(app, dir));
+        adj.append(b);
+      };
+      mkAdj('Veo menos estrellas', -1);
+      mkAdj('Veo más estrellas', +1);
+      const showAll = el('label', 'toggle');
+      const showAllCb = el('input');
+      showAllCb.type = 'checkbox';
+      showAllCb.addEventListener('change', () => setShowAll(app, showAllCb.checked));
+      showAll.append(showAllCb, el('span', '', 'Mostrar todas las estrellas'));
+      const test = el('button', 'btn', 'Hacer el test de mi cielo');
+      test.type = 'button';
+      test.addEventListener('click', () => app.learn?.openMagTest());
+      test.hidden = !app.learn;
+      m.append(line, adj, showAll, el('p', 'hint-text', 'Mirá el cielo y compará. Si ves estrellas que la app no muestra, tocá “Veo más”; si la app muestra de más, “Veo menos”.'), test);
+      const syncMag = () => {
+        const lim = app.settings.homeLimitMag ?? DEFAULT_HOME_LIMIT;
+        showAllCb.checked = Boolean(app.settings.showAllStars);
+        line.textContent = app.settings.showAllStars ? 'Todas las estrellas (hasta magnitud 6)' : `Hasta magnitud ${fmtLimit(lim)} · ${describeLimit(lim).title.toLowerCase()}`;
+      };
+      offs.push(app.on('settings', ({ key }) => { if (key === 'homeLimitMag' || key === 'showAllStars' || key === 'limitMag') syncMag(); }));
+      syncMag();
+
+      // ---- the two things most people toggle
+      const v = sec('Qué mostrar');
+      toggle(v, 'showConstellations', 'Líneas y nombres de constelaciones');
+      toggle(v, 'redMode', 'Modo rojo (cuida la vista de noche)');
+
+      // ---- everything else
+      const adv = el('details', 'l-details adv');
+      adv.open = openAdvanced;
+      adv.append(el('summary', '', 'Ajustes avanzados'));
+      box.append(adv);
+
+      // time
+      const t = sec('Hora', adv);
       const label = el('div', 'time-big');
       const slider = el('input');
       slider.type = 'range';
       slider.min = '-1440'; slider.max = '1440'; slider.step = '5';
       slider.setAttribute('aria-label', 'Moverse en el tiempo (minutos)');
-      const row = el('div', 'btn-row');
+      const row = el('div', 'btn-row tight');
       const mk = (text, fn) => {
         const b = el('button', 'btn small', text);
         b.type = 'button';
@@ -67,35 +129,12 @@ export function registerSkyPanel(app) {
       offs.push(app.on('time', syncTime));
       syncTime();
 
-      // ---- limiting magnitude
-      const m = sec('Estrellas que se ven');
-      const mv = el('div', 'time-big');
-      const ms = el('input');
-      ms.type = 'range'; ms.min = '2'; ms.max = '7.5'; ms.step = '0.1';
-      ms.setAttribute('aria-label', 'Magnitud límite');
-      const syncMag = () => {
-        ms.value = String(app.settings.limitMag);
-        mv.textContent = `Hasta magnitud ${Number(app.settings.limitMag).toFixed(1)}`;
-      };
-      ms.addEventListener('input', () => { app.settings.limitMag = Number(ms.value); });
-      m.append(mv, ms, el('p', 'hint-text', 'Número más alto = más estrellas débiles. Desde la ciudad se ve hasta ~4; en el campo, ~6,5.'));
-      offs.push(app.on('settings', ({ key }) => { if (key === 'limitMag') syncMag(); }));
-      syncMag();
-
-      // ---- toggles
-      const v = sec('Qué mostrar');
-      for (const [key, text] of TOGGLES) {
-        const lab = el('label', 'toggle');
-        const cb = el('input');
-        cb.type = 'checkbox';
-        cb.checked = Boolean(app.settings[key]);
-        cb.addEventListener('change', () => { app.settings[key] = cb.checked; });
-        lab.append(cb, el('span', '', text));
-        v.append(lab);
-      }
+      // more layers
+      const lay = sec('Más capas', adv);
+      for (const [key, text] of MORE_TOGGLES) toggle(lay, key, text);
 
       // ---- location
-      const l = sec('Mi lugar');
+      const l = sec('Mi lugar', adv);
       const cur = el('div', 'time-big');
       const msg = el('p', 'hint-text');
       const syncLoc = () => {
@@ -141,7 +180,7 @@ export function registerSkyPanel(app) {
       syncLoc();
 
       // ---- compass (AR)
-      const c = sec('Brújula del modo AR');
+      const c = sec('Brújula del modo AR', adv);
       const dmsg = el('p', 'hint-text');
       const auto = el('label', 'toggle');
       const acb = el('input');

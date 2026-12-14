@@ -1,7 +1,7 @@
 // DOM shell: top bar, search, bottom sheet with tabs, info card, hint pill, toasts.
-import { altAzText, magLabel, fmtMag, timeLabel, fmtLatLon } from './format.js';
+import { altAzText, magLabel, fmtMag, timeLabel } from './format.js';
 import { findHint } from './find.js';
-import { registerSkyPanel } from './panel-sky.js';
+import { registerSkyPanel, openSkySettings } from './panel-sky.js';
 
 const SVG = (body) => `<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${body}</svg>`;
 export const ICONS = {
@@ -24,7 +24,8 @@ const el = (tag, cls, text) => {
 
 const COLOR_WORDS = [[-0.1, 'azulada'], [0.2, 'blanco azulada'], [0.5, 'blanca'], [0.8, 'amarillenta (como el Sol)'], [1.2, 'anaranjada'], [9, 'rojiza']];
 const colorWord = (bv) => (Number.isFinite(bv) ? COLOR_WORDS.find(([max]) => bv < max)[1] : null);
-const TYPE_LABEL = { star: 'Estrella', planet: 'Planeta', sun: 'Estrella (nuestro Sol)', moon: 'Satélite natural', constellation: 'Constelación', dso: 'Objeto del cielo profundo', pole: 'Punto de referencia', satellite: 'Satélite artificial' };
+const SAT_KIND = { iss: 'Estación espacial', css: 'Estación espacial', hst: 'Telescopio espacial', rocket: 'Cohete abandonado (chatarra espacial)' };
+const TYPE_LABEL = { radiant: 'Radiante de lluvia de meteoros', star: 'Estrella', planet: 'Planeta', sun: 'Estrella (nuestro Sol)', moon: 'Satélite natural', constellation: 'Constelación', dso: 'Objeto del cielo profundo', pole: 'Punto de referencia', satellite: 'Satélite artificial' };
 const DSO_KIND = { galaxy: 'Galaxia vecina', nebula: 'Nebulosa', cluster: 'Cúmulo de estrellas', dark: 'Nube oscura de polvo' };
 
 /** Rows and notes shown on the info card for a descriptor. */
@@ -55,6 +56,9 @@ export function describeForCard(d, app) {
   } else if (d.type === 'dso') {
     sub = DSO_KIND[d.kind] || sub;
     if (Number.isFinite(d.mag)) rows.push(['Brillo', `magnitud ${fmtMag(d.mag)}`]);
+  } else if (d.type === 'satellite') {
+    sub = SAT_KIND[d.kind] || 'Satélite artificial';
+    if (Number.isFinite(d.mag)) rows.push(['Brillo', `magnitud ${fmtMag(d.mag)} (aprox.), ${magLabel(d.mag)}`]);
   } else if (d.type === 'pole') {
     note = d.id === 'polo-sur'
       ? 'Todo el cielo parece girar alrededor de este punto. Su altura sobre el horizonte es igual a tu latitud.'
@@ -71,6 +75,7 @@ export function createUI(app) {
   const $ = (sel) => root.querySelector(sel);
   const topbar = $('#topbar');
   const timeBtn = $('#time-btn');
+  const nowBtn = $('#now-btn');
   const searchBtn = $('#search-btn');
   const arBtn = $('#ar-btn');
   const searchBox = $('#search-box');
@@ -92,13 +97,19 @@ export function createUI(app) {
   function refreshTopbar() {
     const { date, live, location: loc } = app.state;
     timeBtn.querySelector('.t1').textContent = timeLabel(date, live);
-    timeBtn.querySelector('.t2').textContent = `${loc.isDefault ? `${loc.name} (por defecto)` : loc.name} · ${fmtLatLon(loc.lat, loc.lon)}`;
+    const limit = app.settings.showAllStars ? 6 : (app.settings.homeLimitMag ?? app.settings.limitMag);
+    timeBtn.querySelector('.t2').textContent = `${loc.name} · hasta mag ${Number(limit).toFixed(1).replace('.', ',')}`;
+    timeBtn.classList.toggle('shifted', !live);
+    nowBtn.hidden = live;
+    root.classList.toggle('time-shifted', !live);
   }
+  app.on('settings', ({ key }) => { if (key === 'homeLimitMag' || key === 'showAllStars' || key === 'limitMag') refreshTopbar(); });
+  nowBtn.addEventListener('click', () => app.goLive());
   app.on('time', refreshTopbar);
   app.on('tick', refreshTopbar);
   app.on('location', refreshTopbar);
   refreshTopbar();
-  timeBtn.addEventListener('click', () => app.openPanel('sky'));
+  timeBtn.addEventListener('click', () => openSkySettings(app));
 
   // ---------------------------------------------------------------- panels / sheet
   let openId = null;
@@ -113,7 +124,7 @@ export function createUI(app) {
       b.type = 'button';
       b.dataset.panel = p.id;
       b.innerHTML = `${ICONS[p.icon] || p.icon || ICONS.dot}<span></span>`;
-      b.querySelector('span').textContent = p.id === 'sky' ? 'Cielo' : p.title;
+      b.querySelector('span').textContent = p.tabTitle || p.title;
       b.addEventListener('click', () => (openId === p.id ? closePanel() : openPanel(p.id)));
       tabs.append(b);
       tabButtons.set(p.id, b);
@@ -355,12 +366,11 @@ export function createUI(app) {
         const { lat, lon } = await app.locate();
         app.setLocation({ name: 'Casa', lat, lon });
         w.hidden = true;
-        app.toast('Listo: guardé tu casa. Podés cambiarla en la pestaña Cielo.');
       } catch (err) {
         msg.textContent = err.message;
       }
     };
-    $('#welcome-manual').onclick = () => { w.hidden = true; app.openPanel('sky'); };
+    $('#welcome-manual').onclick = () => { w.hidden = true; openSkySettings(app); };
     $('#welcome-default').onclick = () => {
       app.setLocation({ ...app.location, name: 'Buenos Aires' });
       w.hidden = true;

@@ -36,6 +36,17 @@ export const POLES = [
   { id: 'polo-norte', name: 'Polo norte celeste', ra: 0, dec: 90, also: ['polo norte'] },
 ];
 
+/** Well-known figures: the only constellation names kept when the view is zoomed far out. */
+export const FEATURED_CONSTELLATIONS = new Set([
+  'Cru', 'Cen', 'Sco', 'Ori', 'CMa', 'Car', 'Sgr', 'Tau', 'Leo', 'Gem', 'Lyr', 'Aql', 'Cyg', 'UMa',
+  'Vir', 'Eri', 'Gru', 'Pav', 'Tuc', 'Hya', 'Cap', 'Peg',
+]);
+
+/** Everyday Spanish names that differ from the catalog's IAU proper name. */
+const NAME_OVERRIDES = new Map([[71683, 'Alfa Centauri']]); // IAU: Rigil Kentaurus
+/** Stars whose label would sit on top of a brighter neighbour (Toliman is 4" from Alfa Centauri). */
+const HIDDEN_LABELS = new Set([71681]);
+
 /** Extra common names -> HIP. */
 const STAR_ALIASES = [
   [26311, ['tres marias', 'las tres marias', 'cinturon de orion', 'alnilam']],
@@ -134,6 +145,7 @@ export function buildCatalog(raw) {
     const nm = names[hip[i]];
     if (!nm) return `HIP ${hip[i]}`;
     const [proper, bayer, con] = nm;
+    if (NAME_OVERRIDES.has(hip[i])) return NAME_OVERRIDES.get(hip[i]);
     if (proper) return proper;
     const gen = constellations.get(con)?.gen;
     return bayer && gen ? `${bayer} ${gen}` : `HIP ${hip[i]}`;
@@ -142,10 +154,13 @@ export function buildCatalog(raw) {
   catalog.starDesignation = (i) => {
     const nm = names[hip[i]];
     if (!nm || !nm[1]) return '';
+    if (NAME_OVERRIDES.has(hip[i])) return `${nm[0]} (${nm[1]} ${constellations.get(nm[2])?.gen || ''})`.trim();
     const gen = constellations.get(nm[2])?.gen;
     return gen ? `${nm[1]} ${gen}` : '';
   };
   catalog.hasProperName = (i) => Boolean(names[hip[i]]?.[0]);
+  /** Text drawn next to the star in the sky; '' means leave it unlabelled. */
+  catalog.labelName = (i) => (HIDDEN_LABELS.has(hip[i]) ? '' : catalog.starName(i));
 
   /** Static descriptor for star index i (alt/az are added by the sky engine). */
   catalog.starDescriptor = (i) => {

@@ -37,7 +37,8 @@ test('search understands Spanish and common names', () => {
   assert.deepEqual(first('jupiter').ref, { type: 'planet', id: 'jupiter' });
   assert.equal(first('cruz del sur').ref.id, 'Cru');
   assert.equal(first('canopo').label, 'Canopo');
-  assert.equal(first('alfa centauri').label, 'Rigil Kentaurus');
+  assert.equal(first('alfa centauri').label, 'Alfa Centauri');
+  assert.equal(first('rigil').label, 'Alfa Centauri');
   assert.equal(first('tres marias').label, 'Alnilam');
   assert.equal(first('polo sur').ref.id, 'polo-sur');
   const clouds = catalog.search('nubes de magallanes').map((r) => r.ref.id);

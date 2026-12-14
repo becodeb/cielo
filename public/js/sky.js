@@ -6,7 +6,8 @@ import {
   DEG, RAD, j2000ToEnuMatrix, apply3, enuToAltAz, altAzToEnu, allBodies, angDiff, normDeg,
 } from './astro.js';
 import { makeBasis, viewScale, projectVec, planeOnScreen, dot3, unprojectPoint } from './projection.js';
-import { bucketColor, COLOR_BUCKETS } from './catalog.js';
+import { bucketColor, COLOR_BUCKETS, FEATURED_CONSTELLATIONS } from './catalog.js';
+import { createLabelPlacer } from './labels.js';
 
 export const FOV_MIN = 20;
 export const FOV_MAX = 140;
@@ -75,7 +76,10 @@ export class Sky {
     this.onTap = null;
     this.onViewChange = null;
     this.onArDrag = null; // (dxPx, dyPx) while AR is on: lets the AR layer fine-tune heading
-    this.stats = { frames: 0, starsDrawn: 0 };
+    this.stats = { frames: 0, starsDrawn: 0, starsShown: 0 };
+    this.placer = createLabelPlacer(3);
+    this._queue = [];
+    this._widths = new Map();
 
     const n = catalog.count;
     this.enu = new Float32Array(n * 3);
@@ -326,6 +330,8 @@ export class Sky {
     const s = this.settings;
     const view = this._viewObject();
     const project = this._projector();
+    this._queue.length = 0;
+    this.placer.reset();
 
     this._drawBackground(ctx, W, H);
     if (s.showMilkyWay !== false) this._drawMilkyWay(ctx);
@@ -341,8 +347,37 @@ export class Sky {
     this._drawCardinals(ctx);
     for (const layer of this.layers) if (layer.order >= 80) this._safe(layer, ctx, view, project);
     if (s.showStarNames !== false) this._drawStarNames(ctx, W, H, stars);
+    this._flushLabels(ctx);
     this._drawSelection(ctx, W, H, now);
     this.stats.frames++;
+  }
+
+  /** Queue a text label; every label is placed by priority in _flushLabels so none overlap. */
+  _label(text, x, y, prio, font, fill, align = 'left') {
+    this._queue.push({ text, x, y, prio, font, fill, align });
+  }
+
+  _flushLabels(ctx) {
+    const queue = this._queue.sort((a, b) => b.prio - a.prio);
+    ctx.save();
+    ctx.textBaseline = 'middle';
+    for (const l of queue) {
+      ctx.font = l.font;
+      const key = `${l.font}|${l.text}`;
+      let w = this._widths.get(key);
+      if (w === undefined) {
+        w = ctx.measureText(l.text).width;
+        if (this._widths.size > 600) this._widths.clear();
+        this._widths.set(key, w);
+      }
+      const x0 = l.align === 'center' ? l.x - w / 2 : l.x;
+      if (x0 < 2 || x0 + w > this.width - 2) continue; // never draw a name cut by the screen edge
+      if (!this.placer.tryPlace(x0, l.y - 8, x0 + w, l.y + 8)) continue;
+      ctx.textAlign = l.align;
+      ctx.fillStyle = l.fill;
+      ctx.fillText(l.text, l.x, l.y);
+    }
+    ctx.restore();
   }
 
   _safe(layer, ctx, view, project) {
@@ -486,17 +521,19 @@ export class Sky {
       }
       if (any) ctx.stroke();
     }
-    // Names
-    ctx.font = '600 11px system-ui, sans-serif';
-    ctx.textAlign = 'center';
-    ctx.textBaseline = 'middle';
-    const alpha = Math.max(0.35, Math.min(0.85, 1.1 - this.view.fov / 160));
+    // Names: fewer when zoomed out (only the well-known figures), and collisions are resolved later.
+    const fov = this.view.fov;
+    const alpha = Math.max(0.35, Math.min(0.85, 1.1 - fov / 160));
+    const onlyFeatured = fov >= 95;
+    let shown = 0;
     for (const [id, c] of this.catalog.constellations) {
+      const featured = FEATURED_CONSTELLATIONS.has(id);
+      if (id !== sel && onlyFeatured && !featured) continue;
       const v = this.conLabelEnu.get(id);
       const d = projectVec(basis, k, cx, cy, v[0], v[1], v[2], out);
       if (d < 0.1 || out[0] < -40 || out[0] > W + 40 || out[1] < -20 || out[1] > H + 20) continue;
-      ctx.fillStyle = id === sel ? 'rgba(255,205,130,0.95)' : `rgba(150,180,240,${alpha})`;
-      ctx.fillText(c.es.toUpperCase(), out[0], out[1]);
+      if (onlyFeatured && id !== sel && ++shown > 12) continue;
+      this._label(c.es.toUpperCase(), out[0], out[1], id === sel ? 90 : featured ? 45 : 30, '600 11px system-ui, sans-serif', id === sel ? 'rgba(255,205,130,0.95)' : `rgba(150,180,240,${alpha})`, 'center');
     }
     ctx.restore();
   }
@@ -529,6 +566,7 @@ export class Sky {
     const cy = H / 2;
     const sizeScale = Math.max(0.8, Math.min(1.4, 1 + (80 - this.view.fov) / 160));
     const drawn = [];
+    let shown = 0;
     let lastBucket = -1;
     for (let i = 0, n = catalog.count; i < n; i++) {
       const m = mag[i];
@@ -537,13 +575,17 @@ export class Sky {
       const x = out[0];
       const y = out[1];
       if (d < 0.05 || x < -10 || x > W + 10 || y < -10 || y > H + 10) continue;
-      const r = (0.5 + 0.38 * (Math.max(0.1, 6.8 - m) ** 1.15)) * sizeScale;
-      const a = Math.max(0.5, Math.min(1, 0.5 + 0.3 * (lim - m)));
+      // Radius grows steeply with brightness (the brightest dominate) while the faintest star
+      // allowed by the limit stays a clear, tappable dot (never below ~1.1 px).
+      const r = (0.9 + 0.42 * (Math.max(0.1, 6.5 - m) ** 1.2)) * sizeScale;
+      const a = Math.max(0.6, Math.min(1, 0.6 + 0.25 * (lim - m)));
       const b = bucket[i];
       if (b !== lastBucket) { ctx.fillStyle = this.palette[b]; lastBucket = b; }
+      shown++;
       ctx.globalAlpha = a;
-      if (r < 1.15) ctx.fillRect(x - 0.6, y - 0.6, 1.2, 1.2);
-      else { ctx.beginPath(); ctx.arc(x, y, r, 0, 6.2832); ctx.fill(); }
+      ctx.beginPath();
+      ctx.arc(x, y, Math.max(1.1, r), 0, 6.2832);
+      ctx.fill();
       if (m < 2.3) {
         const g = r * 5;
         ctx.globalAlpha = Math.min(1, 0.55 + (2.3 - m) * 0.15);
@@ -553,6 +595,7 @@ export class Sky {
     }
     ctx.globalAlpha = 1;
     this.stats.starsDrawn = drawn.length / 3;
+    this.stats.starsShown = shown;
     return drawn;
   }
 
@@ -561,10 +604,6 @@ export class Sky {
     const fov = this.view.fov;
     const nameLimit = Math.max(1.6, Math.min(5.2, 2.3 + (90 - fov) / 18));
     const desigLimit = fov < 45 ? 4.4 : -9;
-    ctx.save();
-    ctx.font = '12px system-ui, sans-serif';
-    ctx.textAlign = 'left';
-    ctx.textBaseline = 'middle';
     let count = 0;
     for (let j = 0; j < drawn.length && count < 70; j += 3) {
       const i = drawn[j];
@@ -574,12 +613,12 @@ export class Sky {
       const x = drawn[j + 1];
       const y = drawn[j + 2];
       if (y < this.insets.top - 30 || y > H - this.insets.bottom + 20) continue;
-      ctx.fillStyle = proper ? 'rgba(215,225,250,0.88)' : 'rgba(170,185,225,0.7)';
+      const label = c.labelName(i);
+      if (!label) continue;
       const r = 3 + Math.max(0, 3 - m) * 1.4;
-      ctx.fillText(c.starName(i), x + r + 2, y - 1);
+      this._label(label, x + r + 2, y - 1, (proper ? 80 : 40) - 4 * m, '12px system-ui, sans-serif', proper ? 'rgba(215,225,250,0.88)' : 'rgba(170,185,225,0.7)');
       count++;
     }
-    ctx.restore();
   }
 
   _drawDeepSky(ctx) {
@@ -615,11 +654,7 @@ export class Sky {
         ctx.arc(x, y, Math.max(4, r * 0.5), 0, 6.2832);
         ctx.stroke();
       }
-      ctx.globalAlpha = nf * 0.85;
-      if (fov < 110) {
-        ctx.fillStyle = 'rgba(190,205,240,0.85)';
-        ctx.fillText(o.short, x + Math.max(6, r * 0.55), y);
-      }
+      if (fov < 110) this._label(o.short, x + Math.max(6, r * 0.55), y, 55, '11px system-ui, sans-serif', 'rgba(190,205,240,0.85)');
     });
     ctx.restore();
   }
@@ -653,8 +688,7 @@ export class Sky {
         ctx.beginPath();
         ctx.arc(x, y, r, 0, 6.2832);
         ctx.fill();
-        ctx.fillStyle = 'rgba(255,238,205,0.95)';
-        ctx.fillText(b.name, x + r + 4, y);
+        this._label(b.name, x + r + 4, y, 100, '12px system-ui, sans-serif', 'rgba(255,238,205,0.95)');
       } else if (b.type === 'sun') {
         const r = Math.max(8, 0.27 * pxPerDeg);
         const gr = ctx.createRadialGradient(x, y, r * 0.6, x, y, r * 5);
@@ -666,12 +700,10 @@ export class Sky {
         ctx.beginPath();
         ctx.arc(x, y, r, 0, 6.2832);
         ctx.fill();
-        ctx.fillStyle = 'rgba(255,238,205,0.95)';
-        ctx.fillText('Sol', x + r + 5, y);
+        this._label('Sol', x + r + 5, y, 100, '12px system-ui, sans-serif', 'rgba(255,238,205,0.95)');
       } else {
         this._drawMoon(ctx, b, x, y, Math.max(9, 0.27 * pxPerDeg), sun, v);
-        ctx.fillStyle = 'rgba(235,235,225,0.95)';
-        ctx.fillText('Luna', x + Math.max(9, 0.27 * pxPerDeg) + 5, y);
+        this._label('Luna', x + Math.max(9, 0.27 * pxPerDeg) + 5, y, 100, '12px system-ui, sans-serif', 'rgba(235,235,225,0.95)');
       }
     });
     ctx.restore();
@@ -781,6 +813,8 @@ export class Sky {
       ctx.font = `${major ? '700 15px' : '600 11px'} system-ui, sans-serif`;
       ctx.fillStyle = major ? (label === 'S' ? '#ffcf8b' : '#e3e9fb') : 'rgba(180,195,230,0.8)';
       ctx.fillText(label, p.x, p.y);
+      const hw = label.length * 5 + 4;
+      this.placer.block(p.x - hw, p.y - 9, p.x + hw, p.y + 9);
     }
     ctx.restore();
   }
@@ -801,8 +835,7 @@ export class Sky {
       ctx.moveTo(p.x - 9, p.y); ctx.lineTo(p.x + 9, p.y);
       ctx.moveTo(p.x, p.y - 9); ctx.lineTo(p.x, p.y + 9);
       ctx.stroke();
-      ctx.fillStyle = 'rgba(255,214,150,0.85)';
-      ctx.fillText(names[i], p.x + 12, p.y);
+      this._label(names[i], p.x + 12, p.y, 35, '11px system-ui, sans-serif', 'rgba(255,214,150,0.85)');
     });
     ctx.restore();
   }
@@ -911,10 +944,11 @@ export class Sky {
       const d = projectVec(basis, k, cx, cy, enu[i * 3], enu[i * 3 + 1], enu[i * 3 + 2], out);
       if (d < 0.05) continue;
       const dx = out[0] - x;
-      if (dx > 24 || dx < -24) continue;
+      if (dx > 26 || dx < -26) continue;
       const dist = Math.hypot(dx, out[1] - y);
-      // Faint, unnamed stars need a precise tap so empty-sky taps deselect.
-      const reach = c.hasProperName(i) ? 24 : c.mag[i] < 3 ? 20 : 12;
+      // Generous reach (22 px+) so 'I see a star in the sky, tap it in the app' works with a thumb;
+      // the brightest candidate wins when several are in reach (see bonus).
+      const reach = c.hasProperName(i) ? 26 : 22;
       if (dist > reach) continue;
       const bonus = Math.max(0, 4.5 - c.mag[i]) * 2 + (c.hasProperName(i) ? 3 : 0);
       consider(dist - bonus, { type: 'star', index: i });

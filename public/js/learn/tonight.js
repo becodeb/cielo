@@ -117,7 +117,7 @@ function renderItem(app, it, refresh) {
   const card = el('section', 'l-card');
   card.dataset.id = it.id;
   const head = el('div', 'l-card-head');
-  if (it.icon) head.append(el('span', 'l-icon', it.icon));
+  if (it.icon && [...String(it.icon)].length <= 2) head.append(el('span', 'l-icon', it.icon)); // emoji only; panel icon names are not text
   head.append(el('h3', '', it.title));
   card.append(head);
   if (it.text) card.append(para(it.text));
@@ -172,9 +172,11 @@ export function registerTonight(app) {
         const mine = ++seq;
         let items = [];
         try { items = ownItems(app); } catch (err) { console.error('tonight failed:', err); }
-        const extra = await providerItems(app);
+        // First run: one clear step (match the app to your sky) before anything else.
+        const onboarding = items.find((it) => it.id === 'mag-onboarding');
+        const extra = onboarding ? [] : await providerItems(app);
         if (!alive || mine !== seq) return;
-        items = [...items, ...extra].sort((a, b) => (b.priority ?? 50) - (a.priority ?? 50));
+        items = onboarding ? [onboarding] : [...items, ...extra].sort((a, b) => (b.priority ?? 50) - (a.priority ?? 50));
         list.replaceChildren(...items.map((it) => renderItem(app, it, refresh)));
       }
       refresh();

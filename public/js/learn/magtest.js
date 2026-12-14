@@ -88,7 +88,7 @@ export function magtestView(nav) {
       box.append(para('Si otra noche ves más o menos estrellas que en la app, tocá estos botones y listo:'));
       const row = el('div', 'btn-row');
       row.append(button('Veo menos estrellas', () => { nudgeLimit(app, -1); app.toast(`Ahora: hasta magnitud ${fmtNum(app.settings.homeLimitMag)}`); }, 'btn small'), button('Veo más estrellas', () => { nudgeLimit(app, +1); app.toast(`Ahora: hasta magnitud ${fmtNum(app.settings.homeLimitMag)}`); }, 'btn small'));
-      box.append(row, button('Listo', () => nav.show('home'), 'btn primary'), button('Repetir el test', () => nav.show('magtest'), 'btn ghost'));
+      box.append(row, button('Listo, ver el cielo', () => app.closePanel(), 'btn primary'), button('Repetir el test', () => nav.show('magtest'), 'btn ghost'));
     }
     step();
   }
