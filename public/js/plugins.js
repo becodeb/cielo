@@ -3,4 +3,5 @@
 // Add a line per feature, e.g. './satellites.js'. Failures are logged, never fatal.
 export const plugins = [
   './satellites/satellites.js',
+  './meteors/meteors.js',
 ];

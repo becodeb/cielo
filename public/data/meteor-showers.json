@@ -1,0 +1,380 @@
+{
+ "source": "Values from the IMO Meteor Shower Calendar / Working List of Visual Meteor Showers (J2000, lambda-sun J2000). Approximate: radiant drift, population index and decayPerDegree (activity falloff 10^(-B*|dLambda|)) are simplified for expected-rate estimates.",
+ "showers": [
+  {
+   "id": "QUA",
+   "name": "Cuadrántidas",
+   "code": "QUA",
+   "active": {
+    "start": "12-28",
+    "end": "01-12"
+   },
+   "peak": {
+    "lambda": 283.15,
+    "approx": "01-03"
+   },
+   "zhr": 80,
+   "decayPerDegree": 1.1,
+   "radiant": {
+    "ra": 230,
+    "dec": 49,
+    "driftRa": 0.8,
+    "driftDec": -0.2
+   },
+   "velocity": 41,
+   "r": 2.1,
+   "parent": "2003 EH1 (asteroide, posiblemente un cometa extinto)",
+   "curiosity": "Su pico dura apenas unas horas, y el nombre viene de una constelación que ya no existe: el Cuadrante Mural. Desde el sur casi no se ve."
+  },
+  {
+   "id": "LYR",
+   "name": "Líridas",
+   "code": "LYR",
+   "active": {
+    "start": "04-14",
+    "end": "04-30"
+   },
+   "peak": {
+    "lambda": 32.32,
+    "approx": "04-22"
+   },
+   "zhr": 18,
+   "decayPerDegree": 0.2,
+   "radiant": {
+    "ra": 271,
+    "dec": 34,
+    "driftRa": 1.1,
+    "driftDec": 0
+   },
+   "velocity": 49,
+   "r": 2.1,
+   "parent": "C/1861 G1 Thatcher",
+   "curiosity": "Se conocen hace más de 2.600 años: es de las lluvias más antiguas registradas. Desde el sur se ven bajas, hacia el norte."
+  },
+  {
+   "id": "ACE",
+   "name": "Alfa Centáuridas",
+   "code": "ACE",
+   "active": {
+    "start": "01-28",
+    "end": "02-21"
+   },
+   "peak": {
+    "lambda": 319.2,
+    "approx": "02-08"
+   },
+   "zhr": 6,
+   "decayPerDegree": 0.4,
+   "radiant": {
+    "ra": 210,
+    "dec": -59,
+    "driftRa": 0,
+    "driftDec": 0
+   },
+   "velocity": 56,
+   "r": 2,
+   "parent": "Desconocido",
+   "curiosity": "Su radiante está cerca de Alfa Centauri, la estrella más cercana al Sol. Ideal para el cielo del sur, con meteoros rápidos y a veces muy brillantes."
+  },
+  {
+   "id": "ETA",
+   "name": "Eta Acuáridas",
+   "code": "ETA",
+   "active": {
+    "start": "04-19",
+    "end": "05-28"
+   },
+   "peak": {
+    "lambda": 45.5,
+    "approx": "05-06"
+   },
+   "zhr": 50,
+   "decayPerDegree": 0.1,
+   "radiant": {
+    "ra": 338,
+    "dec": -1,
+    "driftRa": 0.9,
+    "driftDec": 0.4
+   },
+   "velocity": 66,
+   "r": 2.4,
+   "parent": "1P/Halley",
+   "curiosity": "Son restos del cometa Halley. Se ven mejor desde el hemisferio sur, de madrugada, y dejan rastros que duran varios segundos."
+  },
+  {
+   "id": "SDA",
+   "name": "Delta Acuáridas del Sur",
+   "code": "SDA",
+   "active": {
+    "start": "07-12",
+    "end": "08-23"
+   },
+   "peak": {
+    "lambda": 125,
+    "approx": "07-30"
+   },
+   "zhr": 25,
+   "decayPerDegree": 0.07,
+   "radiant": {
+    "ra": 340,
+    "dec": -16,
+    "driftRa": 0.9,
+    "driftDec": 0.3
+   },
+   "velocity": 41,
+   "r": 3.2,
+   "parent": "96P/Machholz (probable)",
+   "curiosity": "Son meteoros más bien débiles y lentos, con un pico muy ancho: se ven durante semanas, mejor en el cielo austral."
+  },
+  {
+   "id": "CAP",
+   "name": "Alfa Capricórnidas",
+   "code": "CAP",
+   "active": {
+    "start": "07-03",
+    "end": "08-15"
+   },
+   "peak": {
+    "lambda": 127,
+    "approx": "07-30"
+   },
+   "zhr": 5,
+   "decayPerDegree": 0.08,
+   "radiant": {
+    "ra": 307,
+    "dec": -10,
+    "driftRa": 0.9,
+    "driftDec": 0.25
+   },
+   "velocity": 23,
+   "r": 2.5,
+   "parent": "169P/NEAT",
+   "curiosity": "Pocos meteoros pero lentos y brillantes: a veces son bolas de fuego que cruzan el cielo con calma."
+  },
+  {
+   "id": "PER",
+   "name": "Perséidas",
+   "code": "PER",
+   "active": {
+    "start": "07-17",
+    "end": "08-24"
+   },
+   "peak": {
+    "lambda": 140,
+    "approx": "08-12"
+   },
+   "zhr": 100,
+   "decayPerDegree": 0.2,
+   "radiant": {
+    "ra": 48,
+    "dec": 58,
+    "driftRa": 1.4,
+    "driftDec": 0.2
+   },
+   "velocity": 59,
+   "r": 2.2,
+   "parent": "109P/Swift–Tuttle",
+   "curiosity": "La lluvia más famosa del hemisferio norte. Desde Buenos Aires su radiante nunca sale, así que casi no se ve."
+  },
+  {
+   "id": "DRA",
+   "name": "Dracónidas",
+   "code": "DRA",
+   "active": {
+    "start": "10-06",
+    "end": "10-10"
+   },
+   "peak": {
+    "lambda": 195.4,
+    "approx": "10-08"
+   },
+   "zhr": 10,
+   "decayPerDegree": 0.8,
+   "radiant": {
+    "ra": 262,
+    "dec": 54,
+    "driftRa": 0,
+    "driftDec": 0
+   },
+   "velocity": 20,
+   "r": 2.6,
+   "parent": "21P/Giacobini–Zinner",
+   "curiosity": "Sus meteoros son lentísimos. Algunos años estalla con cientos por hora, pero no se puede predecir."
+  },
+  {
+   "id": "ORI",
+   "name": "Oriónidas",
+   "code": "ORI",
+   "active": {
+    "start": "09-26",
+    "end": "11-22"
+   },
+   "peak": {
+    "lambda": 208,
+    "approx": "10-21"
+   },
+   "zhr": 20,
+   "decayPerDegree": 0.12,
+   "radiant": {
+    "ra": 95,
+    "dec": 16,
+    "driftRa": 0.9,
+    "driftDec": 0.1
+   },
+   "velocity": 66,
+   "r": 2.5,
+   "parent": "1P/Halley",
+   "curiosity": "También son restos del cometa Halley: la Tierra cruza dos veces por año su rastro (en mayo y en octubre)."
+  },
+  {
+   "id": "STA",
+   "name": "Táuridas del Sur",
+   "code": "STA",
+   "active": {
+    "start": "09-10",
+    "end": "11-20"
+   },
+   "peak": {
+    "lambda": 223,
+    "approx": "11-05"
+   },
+   "zhr": 5,
+   "decayPerDegree": 0.05,
+   "radiant": {
+    "ra": 52,
+    "dec": 13,
+    "driftRa": 0.8,
+    "driftDec": 0.2
+   },
+   "velocity": 27,
+   "r": 2.3,
+   "parent": "2P/Encke",
+   "curiosity": "Pocos meteoros, pero lentos y con muchas bolas de fuego brillantes."
+  },
+  {
+   "id": "NTA",
+   "name": "Táuridas del Norte",
+   "code": "NTA",
+   "active": {
+    "start": "10-20",
+    "end": "12-10"
+   },
+   "peak": {
+    "lambda": 230,
+    "approx": "11-12"
+   },
+   "zhr": 5,
+   "decayPerDegree": 0.05,
+   "radiant": {
+    "ra": 58,
+    "dec": 22,
+    "driftRa": 0.8,
+    "driftDec": 0.1
+   },
+   "velocity": 29,
+   "r": 2.3,
+   "parent": "2P/Encke",
+   "curiosity": "Comparte origen con las Táuridas del Sur: ambas vienen del cometa Encke."
+  },
+  {
+   "id": "LEO",
+   "name": "Leónidas",
+   "code": "LEO",
+   "active": {
+    "start": "11-06",
+    "end": "11-30"
+   },
+   "peak": {
+    "lambda": 235.27,
+    "approx": "11-17"
+   },
+   "zhr": 15,
+   "decayPerDegree": 0.5,
+   "radiant": {
+    "ra": 152,
+    "dec": 22,
+    "driftRa": 0.7,
+    "driftDec": -0.4
+   },
+   "velocity": 71,
+   "r": 2.5,
+   "parent": "55P/Tempel–Tuttle",
+   "curiosity": "Son los meteoros más veloces de las grandes lluvias. Cada tanto (cada ~33 años) hubo tormentas de miles por hora."
+  },
+  {
+   "id": "PUP",
+   "name": "Puppid-Vélidas",
+   "code": "PUP",
+   "active": {
+    "start": "12-01",
+    "end": "12-15"
+   },
+   "peak": {
+    "lambda": 255,
+    "approx": "12-07"
+   },
+   "zhr": 10,
+   "decayPerDegree": 0.15,
+   "radiant": {
+    "ra": 123,
+    "dec": -45,
+    "driftRa": 1,
+    "driftDec": 0
+   },
+   "velocity": 40,
+   "r": 2.9,
+   "parent": "Desconocido",
+   "curiosity": "Un grupo de radiantes cerca de las constelaciones Popa y Vela, visible solo desde el hemisferio sur."
+  },
+  {
+   "id": "GEM",
+   "name": "Gemínidas",
+   "code": "GEM",
+   "active": {
+    "start": "12-04",
+    "end": "12-20"
+   },
+   "peak": {
+    "lambda": 262.2,
+    "approx": "12-14"
+   },
+   "zhr": 150,
+   "decayPerDegree": 0.3,
+   "radiant": {
+    "ra": 112,
+    "dec": 33,
+    "driftRa": 1,
+    "driftDec": -0.1
+   },
+   "velocity": 35,
+   "r": 2.6,
+   "parent": "3200 Phaethon (asteroide)",
+   "curiosity": "Es la lluvia más intensa del año y viene de un asteroide, no de un cometa. Sus meteoros son lentos, brillantes y a veces de colores."
+  },
+  {
+   "id": "URS",
+   "name": "Úrsidas",
+   "code": "URS",
+   "active": {
+    "start": "12-17",
+    "end": "12-26"
+   },
+   "peak": {
+    "lambda": 270.7,
+    "approx": "12-22"
+   },
+   "zhr": 10,
+   "decayPerDegree": 0.5,
+   "radiant": {
+    "ra": 217,
+    "dec": 76,
+    "driftRa": 0,
+    "driftDec": 0
+   },
+   "velocity": 33,
+   "r": 3,
+   "parent": "8P/Tuttle",
+   "curiosity": "Su radiante queda cerca del polo norte celeste: desde Argentina no se ve."
+  }
+ ]
+}
