@@ -45,7 +45,7 @@ Strategy: ask-on-risk. Local branch `feat/mvp`; push/deploy only with user OK.
 - [x] T05 Learning: Esta noche, object cards, constellation lessons/quiz, magnitude test. Route: delegated (W3). Commits 84414cc 6b99cee d49e77a 6dd0e57.
 - [x] T06 PWA (manifest, SW, icons), simplification, mobile polish, content review, smoke test. Route: delegated (single writer). Commits befe9c4 20d9eeb 28e7cd2 a920c2a.
 - [x] T08 Meteor showers: calendar of major showers, radiant on sky/AR, live expected hourly rate for home (radiant altitude, Moon, limiting mag), best hour, Esta noche alert, tap counter. Requested by user 2026-12-14. Route: delegated (W2, with satellites). Commit d468f2e.
-- [ ] T07 Deploy to cielo.becode.com.ar (needs user OK for repo + deploy).
+- [ ] T07 Deploy to cielo.becode.com.ar. User OK 2026-12-14 (public repo). Repo becodeb/cielo (default branch feat/mvp), Coolify app tpgtfvvrkctfxvv5io0pk6sr in Becode/production, dockerfile, port 3000, no auto-deploy: `POST /deploy?uuid=...&force=true`.
 
 ## Acceptance criteria
 
