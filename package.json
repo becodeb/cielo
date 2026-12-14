@@ -1,0 +1,14 @@
+{
+  "name": "cielo",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Cielo: aprendé el cielo de noche desde tu casa (PWA gratuita).",
+  "license": "UNLICENSED",
+  "engines": { "node": ">=22" },
+  "scripts": {
+    "start": "node server.js",
+    "test": "node --test",
+    "build:data": "node tools/build-data.mjs"
+  }
+}
