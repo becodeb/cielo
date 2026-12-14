@@ -44,6 +44,7 @@ Strategy: ask-on-risk. Local branch `feat/mvp`; push/deploy only with user OK.
 - [ ] T04 Satellites live + pass predictions. Route: delegated (W2).
 - [ ] T05 Learning: Esta noche, object cards, constellation lessons/quiz, magnitude test. Route: delegated (W3).
 - [ ] T06 PWA (manifest, SW, icons), mobile polish, smoke test. Route: delegated.
+- [ ] T08 Meteor showers: calendar of major showers, radiant on sky/AR, live expected hourly rate for home (radiant altitude, Moon, limiting mag), best hour, Esta noche alert, tap counter. Requested by user 2026-12-14. Route: delegated (W2, with satellites).
 - [ ] T07 Deploy to cielo.becode.com.ar (needs user OK for repo + deploy).
 
 ## Acceptance criteria
@@ -62,4 +63,4 @@ Strategy: ask-on-risk. Local branch `feat/mvp`; push/deploy only with user OK.
 
 ## Next step
 
-Launch W2 (T04 satellites) and W3 (T05 learning) on top of feat/mvp using docs/extension-api.md.
+W2 (T04+T08) in worktree ../cielo-wt/sky-events on branch feat/sky-events; W3 (T05) in worktree ../cielo-wt/learn on branch feat/learn; both from feat/mvp, merged back by the parent. Shared contract for Esta noche items: `(app.tonightProviders ||= []).push(fn)`.
