@@ -41,10 +41,10 @@ Strategy: ask-on-risk. Local branch `feat/mvp`; push/deploy only with user OK.
 - [x] T01 Scaffold: server.js (static + `/api/tle` cached proxy + `/health`), data pipeline `tools/build-data.mjs`, vendored libs, tests. Route: delegated (writer W1). Commit 24beb5a.
 - [x] T02 Sky engine: astro math, stereographic canvas renderer, stars/lines/names/Milky Way/planets/Moon, pan/zoom, tap selection, time control. Route: delegated (W1). Commit ba1313c.
 - [x] T03 AR mode and find-object arrow. Route: delegated (W1). Commit 7b02ea3.
-- [ ] T04 Satellites live + pass predictions. Route: delegated (W2).
+- [x] T04 Satellites live + pass predictions. Route: delegated (W2). Commit f27ab52.
 - [ ] T05 Learning: Esta noche, object cards, constellation lessons/quiz, magnitude test. Route: delegated (W3).
 - [ ] T06 PWA (manifest, SW, icons), mobile polish, smoke test. Route: delegated.
-- [ ] T08 Meteor showers: calendar of major showers, radiant on sky/AR, live expected hourly rate for home (radiant altitude, Moon, limiting mag), best hour, Esta noche alert, tap counter. Requested by user 2026-12-14. Route: delegated (W2, with satellites).
+- [x] T08 Meteor showers: calendar of major showers, radiant on sky/AR, live expected hourly rate for home (radiant altitude, Moon, limiting mag), best hour, Esta noche alert, tap counter. Requested by user 2026-12-14. Route: delegated (W2, with satellites). Commit d468f2e.
 - [ ] T07 Deploy to cielo.becode.com.ar (needs user OK for repo + deploy).
 
 ## Acceptance criteria
@@ -60,6 +60,9 @@ Strategy: ask-on-risk. Local branch `feat/mvp`; push/deploy only with user OK.
 - Extension API documented in docs/extension-api.md; plugins load from public/js/plugins.js.
 - Not verified on a real phone: sensors, iOS permission, compass sign conventions on hardware (math is unit tested; emulation only reports a relative compass).
 - Known gaps: magnetic declination model is degree 4 (about ±3°, worse in Patagonia; manual override in Cielo panel); no atmospheric refraction in rendering; the hardware compass can still be off, so dragging in AR fine-tunes heading.
+
+- 2026-12-14 user direction: "lo más simple posible"; magnitude matching (app shows the same stars as the real sky from home) is the core; then learning stars/constellations; satellites/meteors minimal. Relayed to W2/W3.
+- T04+T08 by W2, merged ff into feat/mvp: `node --test` 67/67 (parent re-ran), headless check: 159 sats, ISS pass tap selects + sets time, Gemínidas radiant drawn with rate, counter persists. Cut under simplify: pass reminders. Not verified on a real phone; magnitudes approximate (±1–2).
 
 ## Next step
 
