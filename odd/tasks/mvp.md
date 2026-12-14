@@ -43,7 +43,7 @@ Strategy: ask-on-risk. Local branch `feat/mvp`; push/deploy only with user OK.
 - [x] T03 AR mode and find-object arrow. Route: delegated (W1). Commit 7b02ea3.
 - [x] T04 Satellites live + pass predictions. Route: delegated (W2). Commit f27ab52.
 - [x] T05 Learning: Esta noche, object cards, constellation lessons/quiz, magnitude test. Route: delegated (W3). Commits 84414cc 6b99cee d49e77a 6dd0e57.
-- [ ] T06 PWA (manifest, SW, icons), mobile polish, smoke test. Route: delegated.
+- [x] T06 PWA (manifest, SW, icons), simplification, mobile polish, content review, smoke test. Route: delegated (single writer). Commits befe9c4 20d9eeb 28e7cd2 a920c2a.
 - [x] T08 Meteor showers: calendar of major showers, radiant on sky/AR, live expected hourly rate for home (radiant altitude, Moon, limiting mag), best hour, Esta noche alert, tap counter. Requested by user 2026-12-14. Route: delegated (W2, with satellites). Commit d468f2e.
 - [ ] T07 Deploy to cielo.becode.com.ar (needs user OK for repo + deploy).
 
@@ -65,6 +65,7 @@ Strategy: ask-on-risk. Local branch `feat/mvp`; push/deploy only with user OK.
 - T04+T08 by W2, merged ff into feat/mvp: `node --test` 67/67 (parent re-ran), headless check: 159 sats, ISS pass tap selects + sets time, Gemínidas radiant drawn with rate, counter persists. Cut under simplify: pass reminders. Not verified on a real phone; magnitudes approximate (±1–2).
 - T05 by W3 merged into feat/mvp (plugins.js conflict resolved by parent): 50 stars, 88 constellation one-liners, 32 lessons, 7 concepts, 64 facts; magnitude matching core (homeLimitMag default 4.0, ±0.5 adjust, guided test). Parent re-ran `node --test` 85/85 and an integrated headless smoke: 0 console errors, tonight providers iss-next:85 and meteor-tonight:95.
 - Pending review: indigenous-tradition notes written from memory; label collisions (Rigil Kentaurus/Toliman).
+- T06 done (checks observed): `node --test` 92/92; `scripts/smoke.mjs` 24/24 at 390x844 (first run shows only the magnitude step, tabs on one line, magnitude changes star count, search/tap/SW/offline reload, 0 console errors); docker build + run + /health + manifest OK (image removed). PWA: assets under /v/<build>/ (build = hash of public/), SW at /sw?b=<build>, network-first HTML and /api/tle. Simplified: Cielo tab = Veo menos/más + todas las estrellas + test + constelaciones + modo rojo, rest under Ajustes avanzados; top bar "Casa · hasta mag 4,0" and Volver a ahora; labels placed by priority without overlap. Content review fixes in commit 28e7cd2. Not verified on a real phone: SW install/updates over HTTPS behind Cloudflare, iOS add-to-home, icon masking.
 
 ## Next step
 
